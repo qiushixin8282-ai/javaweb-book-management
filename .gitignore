@@ -1,0 +1,14 @@
+# Maven 构建产物
+book-management/target/
+
+# 压缩包与本地数据库数据
+*.zip
+.mysql-data/
+*.log
+
+# IDE / 系统文件
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据统计 · 图书信息管理系统</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" th:href="@{/books}">
+            <span class="brand-logo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                </svg>
+            </span>
+            <span class="brand-text">
+                <strong>图书信息管理系统</strong>
+                <small>Library Management System</small>
+            </span>
+        </a>
+        <nav class="topnav">
+            <a class="nav-link" th:href="@{/books}">图书列表</a>
+            <a class="nav-link" th:href="@{/books/new}">新增图书</a>
+            <a class="nav-link active" th:href="@{/stats}">数据统计</a>
+        </nav>
+        <span class="topbar-tag">Spring Boot · Thymeleaf · JPA · MySQL</span>
+    </div>
+</header>
+
+<main class="container page">
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">ANALYTICS</p>
+            <h1>数据统计</h1>
+            <p class="page-subtitle">按分类分析馆藏结构、库存总量与缺货情况，辅助采购与补货决策。</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn ghost" th:href="@{/books}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"/>
+                    <polyline points="12 19 5 12 12 5"/>
+                </svg>
+                返回列表
+            </a>
+            <a class="btn primary" th:href="@{/books/new}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                新增图书
+            </a>
+        </div>
+    </div>
+
+    <section class="stats">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                </svg>
+            </div>
+            <div class="stat-body">
+                <span class="stat-label">图书种类</span>
+                <div class="stat-value"><strong th:text="${general.titleCount}">12</strong><span>种</span></div>
+            </div>
+        </div>
+        <div class="stat-card teal">
+            <div class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 8l-9-5-9 5 9 5 9-5z"/>
+                    <path d="M3 8v8l9 5 9-5V8"/>
+                    <path d="M12 13v8"/>
+                </svg>
+            </div>
+            <div class="stat-body">
+                <span class="stat-label">库存总量</span>
+                <div class="stat-value"><strong th:text="${general.totalStock}">76</strong><span>册</span></div>
+            </div>
+        </div>
+        <div class="stat-card red">
+            <div class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+            </div>
+            <div class="stat-body">
+                <span class="stat-label">缺货种类</span>
+                <div class="stat-value"><strong th:text="${general.outOfStock}">2</strong><span>种</span></div>
+            </div>
+        </div>
+        <div class="stat-card amber money">
+            <div class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M9 8l3 4 3-4"/>
+                    <path d="M9 12h6M9 15h6M12 12v5"/>
+                </svg>
+            </div>
+            <div class="stat-body">
+                <span class="stat-label">库存码洋</span>
+                <div class="stat-value">
+                    <strong th:text="${'¥ ' + #numbers.formatDecimal(stockValue, 1, 2)}">¥ 5677.00</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="charts-grid">
+        <section class="card chart-card">
+            <div class="chart-head">
+                <h3>分类图书种类分布</h3>
+                <span class="muted">按图书种类统计</span>
+            </div>
+            <div class="chart-box">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </section>
+        <section class="card chart-card">
+            <div class="chart-head">
+                <h3>分类库存总量</h3>
+                <span class="muted">单位：册</span>
+            </div>
+            <div class="chart-box">
+                <canvas id="stockChart"></canvas>
+            </div>
+        </section>
+    </div>
+
+    <div class="detail-grid">
+        <section class="card table-card">
+            <div class="card-head">
+                <div>
+                    <h2>分类统计明细</h2>
+                    <p class="muted">由自定义 JPQL 聚合查询按分类汇总生成</p>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="detail-table">
+                    <thead>
+                    <tr>
+                        <th>分类</th>
+                        <th>图书种类</th>
+                        <th>库存总量</th>
+                        <th>缺货种类</th>
+                        <th>库存码洋</th>
+                        <th>状态</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="s : ${categoryStats}">
+                        <td><span class="badge category" th:text="${s.category}">计算机</span></td>
+                        <td th:text="${s.titleCount}">4</td>
+                        <td th:text="${s.stockTotal}">29</td>
+                        <td>
+                            <span th:if="${s.outOfStock > 0}" class="badge out-stock"
+                                  th:text="${s.outOfStock + ' 种'}">1 种</span>
+                            <span th:if="${s.outOfStock == 0}" class="stock-num">0</span>
+                        </td>
+                        <td class="price" th:text="${'¥ ' + #numbers.formatDecimal(s.stockValue, 1, 2)}">¥ 123.00</td>
+                        <td>
+                            <span th:if="${s.outOfStock > 0}" class="badge out-stock">需补货</span>
+                            <span th:if="${s.outOfStock == 0}" class="badge ok-badge">库存正常</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card watch-card">
+            <div class="card-head">
+                <div>
+                    <h2>库存预警</h2>
+                    <p class="muted">库存最少的 5 种图书</p>
+                </div>
+            </div>
+            <ul class="watch-list">
+                <li class="watch-item" th:each="b, iter : ${lowStockBooks}">
+                    <span class="watch-rank" th:text="${iter.count}">1</span>
+                    <div class="watch-info">
+                        <strong th:text="${b.title}">书名</strong>
+                        <small th:text="${b.author + ' · ' + b.category}">作者 · 分类</small>
+                    </div>
+                    <span th:if="${b.stock == 0}" class="badge out-stock">0 · 缺货</span>
+                    <span th:if="${b.stock > 0}" class="badge low-stock"
+                          th:text="${'仅剩 ' + b.stock + ' 册'}">仅剩 2 册</span>
+                </li>
+            </ul>
+            <a class="btn ghost small watch-link" th:href="@{/books(sort='stock_asc')}">查看全部库存排序</a>
+        </section>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="container"><strong>Java Web 项目实践</strong> · 图书信息管理系统</div>
+</footer>
+
+<script th:src="@{/js/chart.umd.min.js}"></script>
+<script th:inline="javascript">
+    (function () {
+        var labels = /*[[${categoryLabels}]]*/ [];
+        var titleCounts = /*[[${titleCounts}]]*/ [];
+        var stockTotals = /*[[${stockTotals}]]*/ [];
+        var palette = ['#2457d6', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6'];
+
+        if (typeof Chart === 'undefined') {
+            return;
+        }
+        Chart.defaults.font.family = '"Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif';
+        Chart.defaults.color = '#64748b';
+
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: titleCounts,
+                    backgroundColor: labels.map(function (_, i) { return palette[i % palette.length]; }),
+                    borderColor: '#ffffff',
+                    borderWidth: 3,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '62%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { usePointStyle: true, boxWidth: 8, padding: 16 }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function (ctx) { return ' ' + ctx.label + '：' + ctx.parsed + ' 种'; }
+                        }
+                    }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('stockChart'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: '库存总量（册）',
+                    data: stockTotals,
+                    backgroundColor: '#2457d6',
+                    hoverBackgroundColor: '#1b46b5',
+                    borderRadius: 8,
+                    maxBarThickness: 42
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function (ctx) { return ' 库存 ' + ctx.parsed.y + ' 册'; }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#eef2f7' },
+                        ticks: { precision: 0 }
+                    },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    })();
+</script>
+
+</body>
+</html>

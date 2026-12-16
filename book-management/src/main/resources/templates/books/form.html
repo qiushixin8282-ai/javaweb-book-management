@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageMode == 'edit'} ? '编辑图书 · 图书信息管理系统' : '新增图书 · 图书信息管理系统'">图书信息管理系统</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" th:href="@{/books}">
+            <span class="brand-logo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                </svg>
+            </span>
+            <span class="brand-text">
+                <strong>图书信息管理系统</strong>
+                <small>Library Management System</small>
+            </span>
+        </a>
+        <nav class="topnav">
+            <a class="nav-link" th:classappend="${pageMode == 'edit'} ? 'active'" th:href="@{/books}">图书列表</a>
+            <a class="nav-link" th:classappend="${pageMode == 'create'} ? 'active'" th:href="@{/books/new}">新增图书</a>
+            <a class="nav-link" th:href="@{/stats}">数据统计</a>
+        </nav>
+        <span class="topbar-tag">Spring Boot · Thymeleaf · JPA · MySQL</span>
+    </div>
+</header>
+
+<main class="container page narrow">
+    <nav class="breadcrumb">
+        <a th:href="@{/books}">图书列表</a>
+        <span class="sep">/</span>
+        <span th:text="${pageMode == 'edit'} ? '编辑图书' : '新增图书'">新增图书</span>
+    </nav>
+
+    <div class="page-head">
+        <div>
+            <p class="eyebrow" th:text="${pageMode == 'edit'} ? 'EDIT BOOK' : 'NEW BOOK'">NEW BOOK</p>
+            <h1 th:text="${pageMode == 'edit'} ? '编辑图书' : '新增图书'">新增图书</h1>
+            <p class="page-subtitle"
+               th:text="${pageMode == 'edit'} ? '修改图书信息后保存，带 * 的为必填项。' : '填写图书基本信息与价格库存，带 * 的为必填项。'">填写图书信息</p>
+        </div>
+    </div>
+
+    <div class="form-layout">
+        <section class="card form-card">
+            <form th:action="${pageMode == 'edit'} ? @{/books/{id}(id=${book.id})} : @{/books}"
+                  th:object="${book}" method="post" novalidate>
+
+                <input type="hidden" th:if="${pageMode == 'edit'}" th:field="*{id}">
+
+                <div class="form-error-summary" th:if="${#fields.hasAnyErrors()}">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    表单存在校验错误，请检查标红的字段后重新提交。
+                </div>
+
+                <div class="form-section">
+                    <h3 class="form-section-title">基本信息</h3>
+                    <div class="form-grid">
+                        <div class="field" th:classappend="${#fields.hasErrors('title')} ? 'has-error'">
+                            <label for="title">书名 <em>*</em></label>
+                            <input type="text" id="title" th:field="*{title}" placeholder="例如：Java 核心技术 卷 I">
+                            <p class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+                        </div>
+
+                        <div class="field" th:classappend="${#fields.hasErrors('isbn')} ? 'has-error'">
+                            <label for="isbn">ISBN <em>*</em></label>
+                            <input type="text" id="isbn" th:field="*{isbn}" placeholder="例如：978-7-111-54742-6">
+                            <p class="hint">10–17 位数字或连字符，且必须唯一。</p>
+                            <p class="error" th:if="${#fields.hasErrors('isbn')}" th:errors="*{isbn}"></p>
+                        </div>
+
+                        <div class="field" th:classappend="${#fields.hasErrors('author')} ? 'has-error'">
+                            <label for="author">作者 <em>*</em></label>
+                            <input type="text" id="author" th:field="*{author}" placeholder="例如：周志明">
+                            <p class="error" th:if="${#fields.hasErrors('author')}" th:errors="*{author}"></p>
+                        </div>
+
+                        <div class="field" th:classappend="${#fields.hasErrors('publisher')} ? 'has-error'">
+                            <label for="publisher">出版社 <em>*</em></label>
+                            <input type="text" id="publisher" th:field="*{publisher}" placeholder="例如：机械工业出版社">
+                            <p class="error" th:if="${#fields.hasErrors('publisher')}" th:errors="*{publisher}"></p>
+                        </div>
+
+                        <div class="field" th:classappend="${#fields.hasErrors('category')} ? 'has-error'">
+                            <label for="category">分类 <em>*</em></label>
+                            <select id="category" th:field="*{category}">
+                                <option value="">请选择分类</option>
+                                <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"></option>
+                            </select>
+                            <p class="error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="form-section-title">价格与库存</h3>
+                    <div class="form-grid">
+                        <div class="field" th:classappend="${#fields.hasErrors('price')} ? 'has-error'">
+                            <label for="price">价格（元） <em>*</em></label>
+                            <input type="number" id="price" step="0.01" min="0" th:field="*{price}" placeholder="例如：89.00">
+                            <p class="hint">价格不能为负数，最多保留 2 位小数。</p>
+                            <p class="error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></p>
+                        </div>
+
+                        <div class="field" th:classappend="${#fields.hasErrors('stock')} ? 'has-error'">
+                            <label for="stock">库存（册） <em>*</em></label>
+                            <input type="number" id="stock" min="0" th:field="*{stock}" placeholder="例如：10">
+                            <p class="hint">库存为 0 时列表页会红色标记“缺货”。</p>
+                            <p class="error" th:if="${#fields.hasErrors('stock')}" th:errors="*{stock}"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn primary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                        <span th:text="${pageMode == 'edit'} ? '保存修改' : '保存图书'">保存图书</span>
+                    </button>
+                    <a class="btn ghost" th:href="@{/books}">取消并返回列表</a>
+                </div>
+            </form>
+        </section>
+
+        <aside class="card tips-card">
+            <h3>填写说明</h3>
+            <ul class="tips-list">
+                <li>
+                    <span class="tip-dot"></span>
+                    <div>
+                        <strong>ISBN 唯一</strong>
+                        <p>共 10–17 位数字或连字符，重复提交会被系统拦截并提示。</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="tip-dot"></span>
+                    <div>
+                        <strong>价格与库存</strong>
+                        <p>均不能为负数，价格最多保留两位小数。</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="tip-dot"></span>
+                    <div>
+                        <strong>库存预警</strong>
+                        <p>库存为 0 的图书在列表页显示红色“缺货”标记，1–3 册提示“仅剩 N 册”。</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="tip-dot"></span>
+                    <div>
+                        <strong>保存与返回</strong>
+                        <p>保存成功后自动返回图书列表并显示操作结果提示。</p>
+                    </div>
+                </li>
+            </ul>
+        </aside>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="container"><strong>Java Web 项目实践</strong> · 图书信息管理系统</div>
+</footer>
+
+<script>
+    (function () {
+        var form = document.querySelector('.form-card form');
+        if (!form) {
+            return;
+        }
+        form.querySelectorAll('.field input, .field select').forEach(function (el) {
+            function clearFieldError() {
+                var field = el.closest('.field');
+                if (!field || !field.classList.contains('has-error')) {
+                    return;
+                }
+                field.classList.remove('has-error');
+                field.querySelectorAll('.error').forEach(function (msg) {
+                    msg.style.display = 'none';
+                });
+                if (!form.querySelector('.field.has-error')) {
+                    var summary = form.querySelector('.form-error-summary');
+                    if (summary) {
+                        summary.style.display = 'none';
+                    }
+                }
+            }
+            el.addEventListener('input', clearFieldError);
+            el.addEventListener('change', clearFieldError);
+        });
+    })();
+</script>
+
+</body>
+</html>
