@@ -6,6 +6,11 @@ book-management/target/
 .mysql-data/
 *.log
 
+# 本地临时文件与公网演示脚本
+~$*
+scripts/
+启动公网演示.bat
+
 # IDE / 系统文件
 .idea/
 .vscode/
